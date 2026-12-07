@@ -1,0 +1,120 @@
+**Data Quality Report: sample_data.csv**
+
+**Executive Summary**
+Our data quality assessment of the sample_data.csv dataset reveals a score of 89.8/100. While overall quality is high, several issues were identified that require attention. This report summarizes the findings, analyzes their root causes, and provides recommended fixes to ensure the integrity of our business operations and AI/ML models.
+
+**Quality Score Breakdown**
+The overall data quality score of 89.8/100 indicates a high level of accuracy and completeness in the dataset. However, further examination revealed several issues that require attention.
+
+**Issues Found**
+
+* **Duplicates**: Total duplicate rows: 0; Duplicate IDs: 20
+* **Missing Values**:
+	+ Email: 25 missing (5.0%) - medium severity
+	+ Salary: 15 missing (3.0%) - low severity
+	+ Join Date: 2 missing (0.4%) - low severity
+* **Outliers**: Age: 3 outliers like [999, 250, 999]
+
+**Root Cause Analysis**
+Each issue has a distinct root cause:
+
+* **Duplicates**: Lack of unique identifier in the dataset, leading to multiple records being created for the same individual.
+* **Missing Values**: Issues with data collection, processing, or storage.
+* **Outliers**: Incorrect or noisy data being introduced into the system.
+
+**Business Impact**
+If not addressed, these issues may lead to:
+
+* Duplicate customer IDs: Errors in customer service, billing, and loyalty programs.
+* Missing values:
+	+ Email: Incomplete email marketing campaigns and reduced customer engagement.
+	+ Salary: Inaccurate forecasting and budgeting, potentially affecting employee retention and business growth.
+	+ Join Date: Incomplete tracking of customer longevity and loyalty programs.
+* Outliers: Inaccurate customer targeting, leading to poor targeted marketing efforts.
+
+**Recommended Fixes with Code**
+
+* **Duplicates**: Remove duplicate customer IDs using Python/Pandas code or SQL query (see below).
+```python
+# Drop duplicate customer IDs
+df = df.drop_duplicates(subset='customer_id', keep='first')
+print("After removing duplicates:")
+print(df.shape)
+```
+
+```sql
+-- Remove duplicate customer IDs
+DELETE FROM sample_data
+WHERE rowid > (
+  SELECT MIN(rowid)
+  FROM (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY customer_id) as row_num
+    FROM sample_data
+  ) t
+  WHERE t.row_num > 1;
+```
+
+* **Missing Values**: Fill missing values using Python/Pandas code or SQL query (see below).
+```python
+# Fill missing values in 'email' column with 'Unknown'
+df['email'] = df['email'].fillna('Unknown')
+
+# Fill missing values in 'salary' column with median salary value
+median_salary = df['salary'].median()
+df['salary'] = df['salary'].fillna(median_salary)
+
+# Fill missing values in 'join_date' column with earliest join date
+earliest_join_date = df['join_date'].min()
+df['join_date'] = df['join_date'].fillna(earliest_join_date)
+```
+
+```sql
+-- Fill missing values in 'email' column with 'Unknown'
+UPDATE sample_data SET email = 'Unknown' WHERE email IS NULL;
+
+-- Fill missing values in 'salary' column with median salary value
+UPDATE sample_data SET salary = (
+  SELECT AVG(salary)
+  FROM sample_data
+) WHERE salary IS NULL;
+
+-- Fill missing values in 'join_date' column with earliest join date
+UPDATE sample_data SET join_date = (
+  SELECT MIN(join_date)
+  FROM sample_data
+) WHERE join_date IS NULL;
+```
+
+* **Outliers**: Remove outliers using Python/Pandas code or SQL query (see below).
+```python
+# Identify outliers in the 'age' column using Z-score method
+from scipy import stats
+
+z_scores = np.abs(stats.zscore(df['age']))
+
+# Remove rows with z-scores > 2 (assuming 99.7% of data falls within 2 standard deviations)
+df = df[~((z_scores > 2) | (z_scores < -2))]
+print("After removing outliers:")
+print(df.shape)
+```
+
+```sql
+-- Identify outliers in the 'age' column using Z-score method
+SELECT *
+FROM sample_data
+WHERE ABS(Z SCORE(age, AVG(age), STDEV(age))) > 2;
+
+-- Remove rows with Z-scores > 2 (assuming 99.7% of data falls within 2 standard deviations)
+DELETE FROM sample_data
+WHERE ABS(Z SCORE(age, AVG(age), STDEV(age))) > 2;
+```
+
+**Next Steps**
+
+To ensure the integrity of our business operations and AI/ML models, I recommend addressing the issues in the following order:
+
+1. **High Priority**: Fix the duplicate customer IDs to prevent errors in customer service, billing, and loyalty programs.
+2. **Medium Priority**: Address the missing values in the 'email' column to improve email marketing campaigns and customer segmentation accuracy.
+3. **Low Priority**: Handle the outliers in the 'age' column to ensure accurate customer targeting.
+
+By prioritizing these issues, we can minimize the risk of business disruptions and ensure that our AI/ML models are trained on high-quality data.

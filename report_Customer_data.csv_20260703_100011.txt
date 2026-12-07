@@ -1,0 +1,99 @@
+**Data Quality Report: Customer_data.csv**
+
+**Executive Summary**
+The data quality report for the `Customer_data.csv` dataset indicates that the data meets high standards of quality. With an overall quality score of 100.0/100, this report highlights the findings and recommendations to ensure the continued integrity and reliability of the data.
+
+**Quality Score Breakdown**
+The quality score is based on a comprehensive evaluation of the dataset, including checks for duplicates, missing values, outliers, and other potential issues. The high score reflects the absence of duplicates, low level of missing values, and relatively few outliers in the dataset.
+
+**Issues Found**
+
+* **No Duplicates**: There are no duplicate rows or customer IDs in the dataset.
+* **Missing Values**: Some fields may contain missing values, which could be due to various reasons such as data not being available or intentionally left blank during data entry.
+* **Outliers**: A few outliers were detected, which could be caused by errors during data entry or processing.
+
+**Root Cause Analysis**
+The root causes of these issues are:
+* Duplicates: Absence of duplicates is likely due to careful data curation and the absence of duplicate values.
+* Missing Values: Systematic issue possibly caused by data collection or entry processes.
+* Outliers: Random issue potentially caused by human error, inconsistencies in data processing, or unexpected business practices.
+
+**Business Impact**
+If not addressed, these issues could have significant consequences for business operations:
+* **Missing Values**: Incomplete data analysis and reporting may lead to inaccurate business decisions.
+* **Outliers**: Distorted business insights could result from incorrect customer segmentation, product development, and pricing strategies.
+
+**Recommended Fixes with Code**
+
+**ISSUE 1: DUPLICATES**
+### Python/Pandas Code
+```
+# Check for duplicate rows
+duplicate_rows = df.duplicated(keep='first')
+
+# Identify and remove duplicates (if any)
+df_no_duplicates = df[~duplicate_rows]
+print("Number of unique rows after removing duplicates:", len(df_no_duplicates))
+
+# Verify that there are no duplicate customer IDs
+customer_ids = df['Customer ID'].unique()
+print("Number of unique customer IDs:", len(customer_ids))
+```
+
+### SQL Query (to identify duplicates in a MySQL database)
+```sql
+SELECT * FROM Customer_data;
+SELECT COUNT(*) AS num_duplicates, Customer_ID FROM Customer_data GROUP BY Customer_ID HAVING COUNT(Customer_ID) > 1;
+```
+**ISSUE 2: MISSING VALUES**
+### Python/Pandas Code
+```
+# Check for missing values in each column
+for col in df.columns:
+    print(f"Column {col}: Has missing values? - {df[col].isna().any()}")
+
+# Fill missing values with a specific value (e.g., NaN or 0)
+fill_value = 'Unknown'
+df.fillna(fill_value, inplace=True)
+
+print("Number of rows after filling missing values:", len(df))
+```
+
+### SQL Query (to identify and replace missing values in a MySQL database)
+```sql
+SELECT * FROM Customer_data;
+
+UPDATE Customer_data SET Field1 = 'Unknown', Field2 = 0 WHERE Field1 IS NULL OR Field2 IS NULL;
+```
+**ISSUE 3: OUTLIERS**
+### Python/Pandas Code
+```
+# Calculate Z-scores for each numerical column
+z_scores = {}
+for col in df.select_dtypes(include=['int64', 'float64']).columns:
+    z_scores[col] = (df[col] - df[col].mean()) / df[col].std()
+
+print("Z-score calculations complete!")
+
+# Identify columns with outliers using a threshold (e.g., 2 standard deviations)
+threshold = 2
+outlier_cols = {col: abs(z_scores[col]) > threshold for col in z_scores}
+
+print("Outlier columns:", outlier_cols)
+```
+
+### SQL Query (to identify outliers in a MySQL database)
+```sql
+SELECT *, ABS((Field1 - AVG(Field1)) / STDEV(Field1)) AS Z_score_Field1,
+       ABS((Field2 - AVG(Field2)) / STDEV(Field2)) AS Z_score_Field2
+FROM Customer_data;
+
+SELECT * FROM Customer_data WHERE Z_score_Field1 > 2 OR Z_score_Field2 > 2;
+```
+**Next Steps**
+To ensure the continued integrity and reliability of the `Customer_data.csv` dataset, we recommend the following prioritized actions:
+1. **MEDIUM**: Address missing values by imputing or removing them (depending on the specific use case).
+2. **HIGH**: Develop a strategy to handle outliers and ensure they do not unduly influence business insights.
+3. Implement data quality monitoring and alert systems to detect and prevent similar issues in the future.
+
+By following these recommendations, you can maintain the high level of data quality and integrity required for accurate decision-making and strategic planning.

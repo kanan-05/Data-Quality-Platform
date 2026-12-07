@@ -1,0 +1,115 @@
+**Data Quality Report: sample_data.csv**
+
+**Executive Summary:**
+This data quality report summarizes the findings from a scan of the "sample_data.csv" dataset on July 3rd, 2026. The overall data quality score is 89.8 out of 100, indicating that while there are some issues to address, the majority of the data appears to be clean and accurate.
+
+**Quality Score Breakdown:**
+The quality score is a comprehensive measure of the dataset's integrity and accuracy. A score above 90 indicates that the data is generally reliable and trustworthy. However, scores below 90 suggest that there may be some issues to address to ensure the reliability and integrity of the data.
+
+**Issues Found:**
+
+* **Duplicates:** No duplicate rows were found, but there are 20 duplicate IDs.
+* **Missing Values:**
+	+ "email" column: 25 missing values (5.0%) - medium severity
+	+ "salary" column: 15 missing values (3.0%) - low severity
+	+ "join_date" column: 2 missing values (0.4%) - low severity
+* **Outliers:** There are 3 outliers in the "age" column with values like [999, 250, 999].
+
+**Root Cause Analysis:**
+
+* **Duplicates:** The most likely root cause is a faulty unique identifier generation process or a lack of checks for ID uniqueness during data ingestion.
+* **Missing Values:**
+	+ "email": A common issue when data is collected through forms or surveys, where users might not provide their email address.
+	+ "salary": Could be due to missing or incomplete data during collection or calculation errors.
+	+ "join_date": Possibly caused by incorrect date parsing or formatting issues during data ingestion.
+* **Outliers:** The most likely root cause is incorrect or inconsistent data entry, or errors in data processing.
+
+**Business Impact:**
+
+* **Duplicates:** If not addressed, duplicates could lead to customer retention and loyalty program issues, inaccurate reporting, and decreased revenue.
+* **Missing Values:**
+	+ "email": Incomplete or inaccurate customer contact information may hinder marketing efforts, customer service responses, and billing processes.
+	+ "salary": Incomplete salary information may not significantly impact most business operations.
+	+ "join_date": Missing join dates may not significantly impact business operations.
+* **Outliers:** Outliers may affect summary statistics and data visualization, but are unlikely to significantly impact core business operations.
+
+**Recommended Fixes with Code:**
+
+### Python/Pandas Code:
+
+* **Duplicates:** Drop duplicate customer IDs while preserving the original DataFrame:
+```python
+df.drop_duplicates(subset='customer_id', inplace=True)
+```
+* **Missing Values:** Replace missing values in each column as follows:
+```python
+# Replace missing values in 'email' column with an empty string
+df['email'].fillna('', inplace=True)
+
+# Replace missing values in 'salary' column with 0
+df['salary'].fillna(0, inplace=True)
+
+# Replace missing values in 'join_date' column with the earliest date
+earliest_date = df['join_date'].min()
+df['join_date'].fillna(earliest_date, inplace=True)
+```
+* **Outliers:** Replace outliers in 'age' column with the median age:
+```python
+# Replace outliers in 'age' column with the median age
+median_age = df['age'].median()
+df['age'].clip(lower=median_age, upper=median_age, inplace=True)
+```
+
+### SQL Query (to identify duplicates):
+```sql
+SELECT * 
+FROM sample_data 
+GROUP BY customer_id 
+HAVING COUNT(*) > 1;
+```
+### SQL Query (to identify and fill missing values):
+```sql
+-- Identify missing values in each column
+SELECT 
+    'email' AS column_name, COUNT(*) AS missing_count 
+FROM sample_data 
+WHERE email IS NULL;
+
+SELECT 
+    'salary' AS column_name, COUNT(*) AS missing_count 
+FROM sample_data 
+WHERE salary IS NULL;
+
+SELECT 
+    'join_date' AS column_name, COUNT(*) AS missing_count 
+FROM sample_data 
+WHERE join_date IS NULL;
+
+-- Fill missing values in each column
+UPDATE sample_data 
+SET email = '' 
+WHERE email IS NULL;
+
+UPDATE sample_data 
+SET salary = 0 
+WHERE salary IS NULL;
+
+UPDATE sample_data 
+SET join_date = (SELECT MIN(join_date) FROM sample_data) 
+WHERE join_date IS NULL;
+```
+### SQL Query (to identify outliers):
+```sql
+SELECT * 
+FROM sample_data 
+WHERE age NOT BETWEEN (SELECT PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY age) FROM sample_data) AND (SELECT PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY age) FROM sample_data);
+```
+
+**Next Steps:**
+
+1. **DUPLICATES:** Address duplicate IDs by dropping duplicates and implementing a unique identifier generation process.
+2. **'EMAIL' MISSING VALUES:** Fill missing email values with an empty string to prevent potential marketing and customer service issues.
+3. **'SALARY' AND 'JOIN_DATE' MISSING VALUES:** Fill missing salary and join date values with the corresponding replacement value (0 for salary, and the earliest date for join date).
+4. **OUTLIERS:** Replace outliers in the 'age' column with the median age to prevent potential issues with summary statistics and data visualization.
+
+Please note that these recommendations are based on a preliminary assessment and may require further analysis to fully understand the business implications of each issue.

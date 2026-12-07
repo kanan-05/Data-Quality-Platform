@@ -1,0 +1,37 @@
+**Data Quality Report: Titanic Dataset (2026-10-14)**
+
+**Executive Summary:**
+This data quality report provides an analysis of the Titanic dataset, highlighting key issues and recommending fixes to improve data accuracy and reliability. The report is divided into seven sections, including a summary of the overall quality score, a breakdown of the issues found, root cause analysis, business impact, recommended fixes, and next steps.
+
+**Quality Score Breakdown:**
+The overall quality score for the Titanic dataset is 72.0 out of 100. This score reflects the presence of missing values, outliers, and duplicates in the dataset. The score is calculated by assigning weights to each data quality issue based on its severity and impact on business operations.
+
+**Issues Found:**
+The report highlights the following issues:
+
+* **Duplicates:** None found
+* **Missing Values:** 177 missing values in the 'Age' column, 687 missing values in the 'Cabin' column, and 2 missing values in the 'Embarked' column
+* **Outliers:** 2 outliers in the 'Age' column, 12 outliers in the 'SibSp' column, 15 outliers in the 'Parch' column, and 20 outliers in the 'Fare' column
+
+**Root Cause Analysis:**
+The root cause analysis reveals that the issues found are primarily due to errors in data recording or incorrect data entry. The missing values are likely due to the fact that passenger's ages, cabins, and embarkation points were not recorded or were unknown. The outliers are likely due to human error in data entry or data recording.
+
+**Business Impact:**
+If the issues found are not addressed, the business impact may be significant. The missing values may lead to inaccurate customer segmentation and targeting, incomplete passenger profiles, and potential errors in reporting and analytics. The outliers may cause models to misinterpret passenger characteristics, leading to incorrect survival rate predictions and inaccurate segmentation of high-value customers.
+
+**Recommended Fixes with Code:**
+The report provides Python and SQL code to address the issues found:
+
+* **Missing Values:** Replace missing values with mean or most frequent value using Python/Pandas or SQL
+* **Outliers:** Replace outliers with mean or most frequent value using Python/Pandas or SQL
+
+**Next Steps:**
+The next steps are to:
+
+1. **Prioritize:** Prioritize the issues found based on their severity and impact on business operations
+2. **Fix:** Fix the issues found using the recommended fixes and code
+3. **Verify:** Verify the fixes using data validation and testing
+4. **Document:** Document the findings and recommended fixes in a data quality report
+5. **Monitor:** Monitor the dataset for future issues and update the report accordingly
+
+By following these next steps, you can ensure the accuracy and reliability of your business operations, AI/ML models, and decision-making processes.

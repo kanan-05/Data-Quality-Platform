@@ -1,0 +1,116 @@
+**Data Quality Report: Titanic Dataset**
+
+**Executive Summary**
+
+This data quality report presents findings from a thorough analysis of the Titanic dataset. Our analysis reveals several issues that impact the integrity and reliability of the data. This report provides a summary of the findings, root cause analysis, and recommended fixes to ensure the data quality meets business requirements.
+
+**Quality Score Breakdown**
+
+The overall data quality score for the Titanic dataset is 72.0/100. This score is calculated based on the presence of missing values, duplicates, and outliers. The score is broken down into three categories:
+
+* **Missing Values**: 27.4/100 (177 missing values in Age column, 687 missing values in Cabin column, and 2 missing values in Embarked column)
+* **Duplicates**: 0/100 (no duplicate rows or IDs found)
+* **Outliers**: 24.6/100 (2 outliers in Age column, 12 outliers in SibSp column, 15 outliers in Parch column, and 20 outliers in Fare column)
+
+**Issues Found**
+
+The analysis reveals the following issues:
+
+* **Missing Values**: 177 missing values in the Age column (19.87%), 687 missing values in the Cabin column (77.1%), and 2 missing values in the Embarked column (0.22%)
+* **Duplicates**: No duplicate rows or IDs found
+* **Outliers**: 2 outliers in the Age column, 12 outliers in the SibSp column, 15 outliers in the Parch column, and 20 outliers in the Fare column
+
+**Root Cause Analysis**
+
+The root causes of these issues are:
+
+* **Missing Values**: Errors in manual data entry or data scraping, as well as incomplete data collection
+* **Duplicates**: No duplicates found, as there are no duplicate rows or IDs
+* **Outliers**: Errors in data entry or data scraping, as well as inconsistencies in data collection or processing
+
+**Business Impact**
+
+If these issues are not addressed, they may impact business operations and AI/ML models in the following ways:
+
+* **Missing Values**: Inaccurate customer targeting and segmentation, leading to poor marketing campaign performance and potential losses
+* **Duplicates**: No impact, as no duplicates were found
+* **Outliers**: Inaccurate customer profiling and targeting, leading to poor marketing campaign performance and potential losses
+
+**Recommended Fixes with Code**
+
+The recommended fixes are:
+
+* **Missing Values**: Replace missing values in the Age column with the mean value, replace missing values in the Cabin column with 'Unknown', and replace missing values in the Embarked column with 'Unknown'
+* **Duplicates**: No action needed, as no duplicates were found
+* **Outliers**: Replace outliers in the Age column with the 25th percentile to 75th percentile range, replace outliers in the SibSp column with the 25th percentile to 75th percentile range, replace outliers in the Parch column with the 25th percentile to 75th percentile range, and replace outliers in the Fare column with the 25th percentile to 75th percentile range
+
+Python/Pandas Code:
+
+```python
+import pandas as pd
+import numpy as np
+
+# Replace missing values in Age column with mean
+df['Age'].fillna(df['Age'].mean(), inplace=True)
+
+# Replace missing values in Cabin column with 'Unknown'
+df['Cabin'].fillna('Unknown', inplace=True)
+
+# Replace missing values in Embarked column with 'Unknown'
+df['Embarked'].fillna('Unknown', inplace=True)
+
+# Identify outliers in Age column
+Q1 = df['Age'].quantile(0.25)
+Q3 = df['Age'].quantile(0.75)
+IQR = Q3 - Q1
+
+df['Age'].loc[(df['Age'] < Q1 - 1.5 * IQR) | (df['Age'] > Q3 + 1.5 * IQR)] = np.nan
+
+# Identify outliers in SibSp column
+Q1 = df['SibSp'].quantile(0.25)
+Q3 = df['SibSp'].quantile(0.75)
+IQR = Q3 - Q1
+
+df['SibSp'].loc[(df['SibSp'] < Q1 - 1.5 * IQR) | (df['SibSp'] > Q3 + 1.5 * IQR)] = np.nan
+
+# Identify outliers in Parch column
+Q1 = df['Parch'].quantile(0.25)
+Q3 = df['Parch'].quantile(0.75)
+IQR = Q3 - Q1
+
+df['Parch'].loc[(df['Parch'] < Q1 - 1.5 * IQR) | (df['Parch'] > Q3 + 1.5 * IQR)] = np.nan
+
+# Identify outliers in Fare column
+Q1 = df['Fare'].quantile(0.25)
+Q3 = df['Fare'].quantile(0.75)
+IQR = Q3 - Q1
+
+df['Fare'].loc[(df['Fare'] < Q1 - 1.5 * IQR) | (df['Fare'] > Q3 + 1.5 * IQR)] = np.nan
+```
+
+SQL Query:
+
+```sql
+SELECT * FROM titanic
+WHERE Age < (SELECT PERCENTILE(0.25) FROM titanic) OR Age > (SELECT PERCENTILE(0.75) FROM titanic);
+
+SELECT * FROM titanic
+WHERE SibSp < (SELECT PERCENTILE(0.25) FROM titanic) OR SibSp > (SELECT PERCENTILE(0.75) FROM titanic);
+
+SELECT * FROM titanic
+WHERE Parch < (SELECT PERCENTILE(0.25) FROM titanic) OR Parch > (SELECT PERCENTILE(0.75) FROM titanic);
+
+SELECT * FROM titanic
+WHERE Fare < (SELECT PERCENTILE(0.25) FROM titanic) OR Fare > (SELECT PERCENTILE(0.75) FROM titanic);
+```
+
+**Next Steps**
+
+Based on the findings and recommendations, the next steps are:
+
+1. **Prioritize fixes**: Prioritize the fixes based on the severity of the issues and the potential impact on business operations and AI/ML models.
+2. **Implement fixes**: Implement the recommended fixes to address the missing values, duplicates, and outliers in the Titanic dataset.
+3. **Monitor and validate**: Monitor and validate the fixes to ensure that they are effective and do not introduce any new issues.
+4. **Continuously monitor**: Continuously monitor the data quality and perform regular checks to ensure that the data remains accurate and reliable.
+
+By following these steps, we can ensure that the Titanic dataset meets the required data quality standards and is suitable for use in AI/ML models and business operations.

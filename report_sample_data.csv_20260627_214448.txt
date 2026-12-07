@@ -1,0 +1,53 @@
+**Data Quality Report: sample_data.csv**
+
+**Executive Summary**
+
+This data quality report provides an overview of the issues found in the sample_data.csv dataset. The overall quality score is 89.8/100, indicating a high level of data quality. However, upon closer inspection, several issues were identified, including duplicates, missing values, and outliers.
+
+**Quality Score Breakdown**
+
+The quality score takes into account various factors such as data consistency, completeness, and accuracy. In this case, the score reflects a combination of these factors, with the majority of the dataset meeting high standards.
+
+**Issues Found**
+
+Three main issues were identified:
+
+1. **Duplicates**: 20 duplicate customer IDs were found, which may lead to incorrect updates or merges in customer relationship management (CRM) systems.
+2. **Missing Values**: 25 missing email addresses (5.0%), 15 missing salary values (3.0%), and 2 missing join dates (0.4%) were identified. These missing values may impact business operations, such as marketing campaigns and employee tracking.
+3. **Outliers**: Three unusual age values (>150) were found, which may skew model predictions or recommendations.
+
+**Root Cause Analysis**
+
+The root causes of these issues are:
+
+1. **Duplicates**: A flawed primary key design is likely the cause, leading to duplicate IDs.
+2. **Missing Values**: Poor data capture, incomplete data entry, and company policies might be responsible for missing values in email, salary, and join date columns.
+3. **Outliers**: Human error or automation issues may have introduced these unusual age values.
+
+**Business Impact**
+
+If not addressed, these issues may lead to:
+
+1. **Duplicates**: Incorrect updates or merges in CRM systems, affecting customer experience and business operations.
+2. **Missing Values**: Delayed marketing campaigns, incorrect reporting, and reduced employee tracking accuracy.
+3. **Outliers**: Inaccurate model predictions or recommendations, affecting business decision-making.
+
+**Recommended Fixes with Code**
+
+To address these issues, the following solutions are proposed:
+
+1. **Duplicates**: Use Python/Pandas code to drop duplicate rows or SQL query to identify and remove duplicates.
+2. **Missing Values**: Use Python/Pandas code to fill missing values with placeholders (e.g., "N/A") for email and join date columns, and mean salary for salary column. Alternatively, use SQL queries to update missing values.
+3. **Outliers**: Use Python/Pandas code to detect and remove outliers in the age column.
+
+**Next Steps**
+
+To resolve these issues, prioritize the following actions:
+
+1. Fix duplicate customer IDs (High Priority)
+2. Address missing email addresses and salary information (Medium and Low Priority respectively)
+3. Handle outliers in the 'age' column (Medium Priority)
+
+By implementing these fixes, you can ensure the reliability and accuracy of your data, minimizing the risk of business disruptions and model failures.
+
+Please note that this report is a comprehensive analysis of the data quality issues found in the sample_data.csv dataset. It provides actionable recommendations for addressing these issues and prioritizing next steps to improve data quality.

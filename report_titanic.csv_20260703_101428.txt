@@ -1,0 +1,103 @@
+**Data Quality Report: Titanic Dataset**
+
+**Executive Summary:**
+This data quality report provides an assessment of the 'titanic.csv' dataset. The overall quality score is 72.0/100, indicating moderate data quality issues. This report identifies missing values and outliers in several columns, which may impact business operations and AI/ML model performance.
+
+**Quality Score Breakdown:**
+The overall quality score of 72.0/100 reflects the presence of medium- to high-severity issues in the dataset. The score is broken down into four categories: duplicates (0), missing values (medium severity), outliers (low severity), and data type inconsistencies (none).
+
+**Issues Found:**
+
+* **Duplicates:** No duplicate rows or IDs were found.
+* **Missing Values:**
+	+ Age: 177 missing values (19.87%) - medium severity
+	+ Cabin: 687 missing values (77.1%) - high severity
+	+ Embarked: 2 missing values (0.22%) - low severity
+* **Outliers:**
+	+ Age: 2 outliers like [80.0, 74.0]
+	+ SibSp: 12 outliers like [5, 5, 8]
+	+ Parch: 15 outliers like [5, 5, 3]
+	+ Fare: 20 outliers like [263.0, 263.0, 247.5208]
+
+**Root Cause Analysis:**
+The missing values and outliers are likely caused by a combination of systemic and random factors. Systemic issues may include inadequate data entry or poor data quality control, while random factors might be related to human error during data entry or the use of incorrect values.
+
+**Business Impact:**
+
+* **Missing Values:** Incomplete customer profiles can lead to inaccurate targeting for marketing campaigns, resulting in lost opportunities.
+* **Outliers:** Erroneous pricing or packaging decisions can lead to significant financial losses. Incorrect family relationships can result in wrong targeting for loyalty programs.
+
+**Recommended Fixes with Code:**
+To address the identified issues, please implement the following fixes:
+
+### Column 'Age'
+
+Python/pandas code:
+```python
+import pandas as pd
+
+# Replace missing values in 'Age' column with mean age
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+
+# SQL query to identify and replace missing values in MySQL database:
+```
+SELECT id, 
+       IFNULL(age, (SELECT AVG(age) FROM titanic)) AS age
+FROM titanic;
+```
+
+### Column 'Cabin'
+
+Python/pandas code:
+```python
+import pandas as pd
+
+# Replace missing values in 'Cabin' column with most common value
+df['Cabin'] = df['Cabin'].fillna(df['Cabin'].mode()[0])
+
+# SQL query to identify and replace missing values in MySQL database:
+```
+SELECT id, 
+       IFNULL(cabin, (SELECT cabin FROM titanic ORDER BY COUNT(*) DESC LIMIT 1)) AS cabin
+FROM titanic;
+```
+
+### Column 'Embarked'
+
+Python/pandas code:
+```python
+import pandas as pd
+
+# Replace missing values in 'Embarked' column with most common value
+df['Embarked'] = df['Embarked'].fillna(df['Embarked'].mode()[0])
+
+# SQL query to identify and replace missing values in MySQL database:
+```
+SELECT id, 
+       IFNULL(embarked, (SELECT embarked FROM titanic ORDER BY COUNT(*) DESC LIMIT 1)) AS embarked
+FROM titanic;
+```
+
+### Column 'Fare'
+
+Python/pandas code:
+```python
+import pandas as pd
+
+# Replace outliers in 'Fare' column with median value
+df['Fare'] = df['Fare'].replace([263.0, 263.0, 247.5208], df['Fare'].median())
+
+# SQL query to identify and replace outliers in MySQL database:
+```
+SELECT id, 
+       IF(fare IN (263.0, 263.0, 247.5208), (SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY fare) FROM titanic), fare) AS fare
+FROM titanic;
+```
+
+**Next Steps:**
+
+1. **High Priority:** Address the high-severity issues in 'Cabin' and 'Fare' columns.
+2. **Medium Priority:** Complete customer profiles by addressing missing values in 'Age' column.
+3. **Low Priority:** Update reporting to reflect accurate passenger demographics for 'Embarked' column.
+
+By implementing these fixes, you'll be able to ensure the integrity of business decisions, prevent potential losses, and maximize the effectiveness of AI/ML models trained on this data.
